@@ -9,7 +9,7 @@ import Testing
 /// reaches other people — whether the finished draft turns into the markup Chat needs.
 /// Getting the last one wrong posts `@Ada Lovelace` as prose and nobody is notified,
 /// which looks exactly like a message that worked.
-struct MentionTests {
+@MainActor struct MentionTests {
     private static let ada = MentionCandidate(
         userName: "users/1",
         displayName: "Ada Lovelace",
@@ -215,7 +215,7 @@ struct MentionTests {
     /// The draft the user reads and the string the API receives are the same text
     /// apart from the markup, so a mention at the very start still opens a word.
     @Test func encodesAMentionAtTheStartOfTheMessage() {
-        #expect(MentionEncoder.encode("@Ada Lovelace", mentions: [Self.ada]) == "<users/1>")
+        #expect(MentionEncoder.encode("@Ada Lovelace", mentions: [Self.ada]) == "<chat-user data-user=\"users/1\">")
     }
 
     @Test func encodesAMentionAfterALineBreak() {

@@ -459,6 +459,7 @@ struct ChatTextRendererTests {
 
         let draft = ChatTextRenderer.editable(body, mentions: ["users/1": "Ada Lovelace"])
 
-        #expect(draft == "@Ada Lovelace the `parser` is *done*")
+        // Chat's `*done*` is bold, so the Markdown draft spells it `**done**`.
+        #expect(draft == "@Ada Lovelace the `parser` is **done**")
     }
 }

@@ -23,6 +23,16 @@ struct IncomingLinkTests {
         #expect(incoming.draft == nil)
     }
 
+    /// What a reminder carries: the app form of a copied message link, which has to
+    /// lead back to the same message.
+    @Test func buildsAnAppLinkThatReadsBackAsTheSameMessage() throws {
+        let web = url("https://chat.google.com/room/AAQAA_vg0rg/nxaMihFK0bw/MBJaRMLeD4s")
+        let app = try #require(IncomingLink.appURL(forWebURL: web))
+        #expect(app.absoluteString == "gchat://room/AAQAA_vg0rg/nxaMihFK0bw/MBJaRMLeD4s")
+        let incoming = try #require(IncomingLink(url: app))
+        #expect(incoming.link == ChatDeepLink(url: web))
+    }
+
     @Test func readsADirectMessage() throws {
         let incoming = try #require(IncomingLink(url: url("gchat://dm/5kdutAAAAAE?draft=hi")))
         #expect(incoming.link.spaceName == "spaces/5kdutAAAAAE")

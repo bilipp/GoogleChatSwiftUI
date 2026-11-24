@@ -56,6 +56,22 @@ nonisolated struct IncomingLink: Equatable, Sendable {
     }
 }
 
+nonisolated extension IncomingLink {
+    /// The `gchat://` form of a `chat.google.com` link — the one that opens in this app
+    /// rather than in a browser, for places such as a reminder that only ever hand a URL
+    /// back to the system. The web path is kept whole, its first segment standing in as
+    /// the host, which is exactly what ``init(url:)`` takes apart again.
+    static func appURL(forWebURL webURL: URL) -> URL? {
+        let segments = webURL.pathComponents.filter { $0 != "/" }
+        guard let first = segments.first else { return nil }
+        var components = URLComponents()
+        components.scheme = scheme
+        components.host = first
+        components.path = segments.dropFirst().map { "/" + $0 }.joined()
+        return components.url
+    }
+}
+
 /// Holds an ``IncomingLink`` until the sidebar can act on it.
 ///
 /// Buffered for the same reason ``NotificationRouter`` buffers a clicked notification:

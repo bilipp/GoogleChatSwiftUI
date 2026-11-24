@@ -608,6 +608,14 @@ struct MessageBubble: View {
             .help("Copy a chat.google.com link to this message")
         }
 
+        // Absent for the same reason as the link above: the reminder's whole point is
+        // the way back to the message, and one still in flight has no name to link to.
+        if !message.isPending && !message.isDeleted {
+            Button("Add to Reminders", systemImage: "checklist") {
+                Task { await session.addToReminders(message, senderName: identity.name) }
+            }
+        }
+
         // Offered only for apps, because only apps need it: a colleague's name arrives
         // from the directory, while Chat will not say what an app is called under user
         // authentication and the People API has no entry for one. Without this the

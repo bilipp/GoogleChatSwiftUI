@@ -280,6 +280,47 @@ final class ChatSessionModel {
             """
     }
 
+    // MARK: - Reminders
+
+    /// Adds a message to Apple Reminders, in the list chosen in Settings.
+    ///
+    /// The reminder is titled with who said what, keeps the whole message in its notes,
+    /// and links back to it with a `gchat://` URL so it opens here rather than in a
+    /// browser. The outcome is said in the notice above the composer either way: a
+    /// silent success would leave the reader opening Reminders to check.
+    func addToReminders(_ message: CachedMessage, senderName: String) async {
+        let body = RenderedChatText.plainText(message.summaryText)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let firstLine = body.split(whereSeparator: \.isNewline).first.map(String.init) ?? body
+        let snippet = firstLine.count > 120 ? String(firstLine.prefix(119)) + "…" : firstLine
+        let title = snippet.isEmpty ? "Message from \(senderName)" : "\(senderName): \(snippet)"
+
+        var context = "From \(senderName)"
+        if let space = message.space { context += " in \(space.title)" }
+        if let created = message.createTime {
+            context += ", \(created.formatted(date: .abbreviated, time: .shortened))"
+        }
+        let notes = body.isEmpty ? context : "\(body)\n\n— \(context)"
+
+        let link = ChatDeepLink.messageURL(
+            for: message.name,
+            spaceURI: message.space?.spaceUri,
+            spaceType: message.space?.spaceType
+        ).flatMap(IncomingLink.appURL(forWebURL:))
+
+        do {
+            let list = try await ReminderExporter.shared.addReminder(
+                title: title,
+                notes: notes,
+                url: link
+            )
+            linkNotice = "Added to Reminders in “\(list)”."
+        } catch {
+            logger.error("Adding a reminder failed: \(error.localizedDescription)")
+            messageError = "Couldn’t add to Reminders. \(error.localizedDescription)"
+        }
+    }
+
     // MARK: - Going to a message
 
     /// Sends the transcript to a message and marks it once it is there.
