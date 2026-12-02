@@ -162,6 +162,7 @@ echo "==> Exporting with Developer ID (team $TEAM)"
 xcodebuild -exportArchive \
     -archivePath "$ARCHIVE" \
     -exportOptionsPlist "$EXPORT_OPTIONS" \
+    -allowProvisioningUpdates \
     -exportPath "$EXPORT_DIR" \
     | tail -10
 
