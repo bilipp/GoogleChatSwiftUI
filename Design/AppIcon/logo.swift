@@ -1,6 +1,7 @@
-// Writes GoogleChatSwiftUI/AppIcon.icon from the Google Chat logo, recoloured in
-// Swiftcord's palette: a warm orange plate and a cream glass glyph, with the
-// smile cut clean through so the plate shows in it (as Swiftcord's eyes do).
+// Writes GoogleChatSwiftUI/AppIcon.icon from the Google Chat logo, recoloured the
+// way Swiftcord's own icon is: in light mode a white glass glyph over an orange
+// plate, in dark mode the orange moves into the glyph over the system's dark
+// plate. The smile is cut clean through, as Swiftcord's eyes are.
 //
 //   swiftc -O logo.swift -o logo && ./logo <dir containing AppIcon.icon>
 //
@@ -12,10 +13,13 @@ import Foundation
 
 let out = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "."
 
-// Sampled off swiftcord.app/favicon.png.
-let plateTop = 0xFFB66B, plateBottom = 0xFF8E2C
-let glyph = "#FFF4E8"     // front bubble: Swiftcord's cream
-let backOpacity = 0.55    // the pill behind reads as a deeper cream over orange
+// Read out of Swiftcord.app's Assets.car (its Gradient-1): Display P3, and the
+// same ramp serves as the light plate and as the dark-mode glyph fill. Without
+// an explicit dark fill the system derives one from the light colours, which
+// comes out a muddy gold.
+let orangeTop = "display-p3:1.00000,0.65700,0.35000,1.00000"
+let orangeBottom = "display-p3:1.00000,0.47500,0.00000,1.00000"
+let backOpacity = 0.55    // the pill behind: deeper cream in light, dim orange in dark
 
 // MARK: - The logo, in its 192pt space
 
@@ -94,30 +98,34 @@ func svg(_ path: CGPath, fill: String) -> String {
     """
 }
 
-func srgb(_ hex: Int) -> String {
-    let r = Double((hex >> 16) & 0xFF) / 255, g = Double((hex >> 8) & 0xFF) / 255,
-        b = Double(hex & 0xFF) / 255
-    return String(format: "extended-srgb:%.5f,%.5f,%.5f,1.00000", r, g, b)
-}
-
 // MARK: - The document
 
 let dir = out + "/AppIcon.icon"
 try? FileManager.default.removeItem(atPath: dir)
 try FileManager.default.createDirectory(atPath: dir + "/Assets",
                                         withIntermediateDirectories: true)
-try svg(front, fill: glyph).write(toFile: dir + "/Assets/Front.svg",
+try svg(front, fill: "#FFFFFF").write(toFile: dir + "/Assets/Front.svg",
                                   atomically: true, encoding: .utf8)
 try svg(back, fill: "#FFFFFF").write(toFile: dir + "/Assets/Back.svg",
                                      atomically: true, encoding: .utf8)
 
 // The system insets layer artwork by 824/1024; undo that so it lands as drawn.
 let inset = 1024.0 / 824.0
+// Swiftcord's ramp runs top to 70% of the way down; at the document level the
+// orientation is ignored (see README), but on a layer fill it is honoured.
+let darkGlyphFill: [String: Any] = [
+    "appearance": "dark",
+    "value": ["linear-gradient": [orangeTop, orangeBottom],
+              "orientation": ["start": ["x": 0.5, "y": 0.0],
+                              "stop": ["x": 0.5, "y": 0.7]]],
+]
 func group(_ name: String, glass: Bool, opacity: Double? = nil) -> [String: Any] {
     var layer: [String: Any] = [
         "blend-mode": "normal", "glass": glass, "hidden": false,
         "image-name": "\(name).svg", "name": name,
         "position": ["scale": inset, "translation-in-points": [0, 0]],
+        // light keeps the artwork's own white; dark gets the orange
+        "fill-specializations": [darkGlyphFill],
     ]
     if let opacity { layer["opacity"] = opacity }
     return [
@@ -130,7 +138,7 @@ func group(_ name: String, glass: Bool, opacity: Double? = nil) -> [String: Any]
 }
 
 let doc: [String: Any] = [
-    "fill": ["linear-gradient": [srgb(plateTop), srgb(plateBottom)]],
+    "fill": ["linear-gradient": [orangeTop, orangeBottom]],   // dark uses the system plate
     "groups": [group("Front", glass: true),                         // front to back
                group("Back", glass: false, opacity: backOpacity)],
     "supported-platforms": ["circles": ["watchOS"], "squares": "shared"],

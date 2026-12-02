@@ -4,7 +4,7 @@
 #   Design/AppIcon/make-icon.sh
 #       writes GoogleChatSwiftUI/AppIcon.icon from logo.swift (the shipping icon:
 #       the Google Chat logo in Swiftcord's orange), checks it compiles, and
-#       refreshes Design/AppIcon/preview.png from what the system renders.
+#       refreshes Design/AppIcon/preview.{png,jpg,webp} from what the system renders.
 #
 #   Design/AppIcon/make-icon.sh bubbles [composition] [palette]
 #       the same, but from render.swift's original two-bubble design.
@@ -50,4 +50,18 @@ if [ ! -f "$work/out/AppIcon.icns" ]; then
 fi
 iconutil -c iconset -o "$work/i.iconset" "$work/out/AppIcon.icns"
 cp "$work/i.iconset/icon_128x128@2x.png" "$here/preview.png"
-echo "wrote GoogleChatSwiftUI/AppIcon.icon and Design/AppIcon/preview.png"
+
+# The 1024px previews come from Icon Composer's own renderer, in the light
+# appearance: a JPEG flattened onto white, and a WebP that keeps the alpha.
+ictool="$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool"
+"$ictool" "$root/GoogleChatSwiftUI/AppIcon.icon" --export-image \
+    --output-file "$work/large.png" --platform macOS --rendition Default \
+    --width 1024 --height 1024 --scale 1 > /dev/null
+sips -s format jpeg -s formatOptions 90 "$work/large.png" \
+    --out "$here/preview.jpg" > /dev/null
+if command -v cwebp > /dev/null; then
+    cwebp -quiet -q 90 -alpha_q 100 "$work/large.png" -o "$here/preview.webp"
+else
+    echo "cwebp not found (brew install webp); preview.webp left as it was" >&2
+fi
+echo "wrote GoogleChatSwiftUI/AppIcon.icon and Design/AppIcon/preview.{png,jpg,webp}"

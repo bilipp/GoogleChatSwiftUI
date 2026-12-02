@@ -11,18 +11,23 @@ Design/AppIcon/make-icon.sh bubbles fan even      # ...in another composition an
 ```
 
 That rewrites the document, checks it compiles the way Xcode will, and refreshes
-`preview.png` from what the system actually renders. Nothing but Xcode's
+`preview.png` from what the system actually renders, plus 1024px `preview.jpg`
+and `preview.webp` from Icon Composer's `ictool` (light appearance). Nothing but Xcode's
 toolchain is needed. The project uses a synchronized group, so the document is
 picked up from disk without touching the Xcode project.
 
 ## The design
 
 The shipping icon is the Google Chat logo (Wikimedia's
-`Google_Chat_Logo_05.2026.svg`) recoloured in the palette of Swiftcord, the
-SwiftUI Discord client: a `#FFB66B` → `#FF8E2C` orange plate, sampled off
-swiftcord.app's icon, with the glyph in cream glass. The speech bubble is the
-front layer; the pill behind it is a white layer at 55% opacity, so it reads as
-a deeper cream. The smile is cut through both, so the plate shows in it the way
+`Google_Chat_Logo_05.2026.svg`) recoloured the way
+Swiftcord, the SwiftUI Discord client, colours its own icon. Its colours were
+read straight out of Swiftcord.app's `Assets.car` (`xcrun assetutil --info`):
+a Display P3 orange ramp, `(1, 0.657, 0.35)` → `(1, 0.475, 0)`. In light mode
+that ramp is the plate and the glyph is white glass; in dark mode the plate is
+the system's dark one and the ramp fills the glyph instead, set as a dark
+`fill-specializations` entry on each layer. Leave that out and the system
+derives a dark glyph from the light colours, which comes out a muddy gold. The
+speech bubble is the front layer; the pill behind it sits at 55% opacity. The smile is cut through both, so the plate shows in it the way
 Swiftcord's eyes do. The logo's geometry is transcribed into `logo.swift`
 verbatim apart from one 6pt SVG arc at the foot of the tail, which is a quad.
 

@@ -1,8 +1,8 @@
 {
   "fill" : {
     "linear-gradient" : [
-      "extended-srgb:1.00000,0.71373,0.41961,1.00000",
-      "extended-srgb:1.00000,0.55686,0.17255,1.00000"
+      "display-p3:1.00000,0.65700,0.35000,1.00000",
+      "display-p3:1.00000,0.47500,0.00000,1.00000"
     ]
   },
   "groups" : [
@@ -10,6 +10,27 @@
       "layers" : [
         {
           "blend-mode" : "normal",
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:1.00000,0.65700,0.35000,1.00000",
+                  "display-p3:1.00000,0.47500,0.00000,1.00000"
+                ],
+                "orientation" : {
+                  "start" : {
+                    "x" : 0.5,
+                    "y" : 0
+                  },
+                  "stop" : {
+                    "x" : 0.5,
+                    "y" : 0.69999999999999996
+                  }
+                }
+              }
+            }
+          ],
           "glass" : true,
           "hidden" : false,
           "image-name" : "Front.svg",
@@ -38,6 +59,27 @@
       "layers" : [
         {
           "blend-mode" : "normal",
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "linear-gradient" : [
+                  "display-p3:1.00000,0.65700,0.35000,1.00000",
+                  "display-p3:1.00000,0.47500,0.00000,1.00000"
+                ],
+                "orientation" : {
+                  "start" : {
+                    "x" : 0.5,
+                    "y" : 0
+                  },
+                  "stop" : {
+                    "x" : 0.5,
+                    "y" : 0.69999999999999996
+                  }
+                }
+              }
+            }
+          ],
           "glass" : false,
           "hidden" : false,
           "image-name" : "Back.svg",
