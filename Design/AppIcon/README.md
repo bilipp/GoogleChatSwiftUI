@@ -1,12 +1,13 @@
 # App icon
 
 The icon ships as an Icon Composer document, `GoogleChatSwiftUI/AppIcon.icon`.
-Both it and the document's artwork are generated — `render.swift` is the source
-of truth:
+Both it and the document's artwork are generated — `logo.swift` is the source
+of truth for the shipping icon, `render.swift` for the earlier bubble design:
 
 ```sh
-Design/AppIcon/make-icon.sh                 # shipping icon
-Design/AppIcon/make-icon.sh fan even        # a different composition and palette
+Design/AppIcon/make-icon.sh                       # shipping icon (logo.swift)
+Design/AppIcon/make-icon.sh bubbles               # the earlier two-bubble design
+Design/AppIcon/make-icon.sh bubbles fan even      # ...in another composition and palette
 ```
 
 That rewrites the document, checks it compiles the way Xcode will, and refreshes
@@ -16,13 +17,24 @@ picked up from disk without touching the Xcode project.
 
 ## The design
 
-Google Chat's own logo is Google's trademark, so this is a different mark: two
-speech bubbles with their tails on opposite sides, reading as two parties
-talking. The front one is opaque; the one behind it is translucent, so the two
-sit at different depths.
+The shipping icon is the Google Chat logo (Wikimedia's
+`Google_Chat_Logo_05.2026.svg`) recoloured in the palette of Swiftcord, the
+SwiftUI Discord client: a `#FFB66B` → `#FF8E2C` orange plate, sampled off
+swiftcord.app's icon, with the glyph in cream glass. The speech bubble is the
+front layer; the pill behind it is a white layer at 55% opacity, so it reads as
+a deeper cream. The smile is cut through both, so the plate shows in it the way
+Swiftcord's eyes do. The logo's geometry is transcribed into `logo.swift`
+verbatim apart from one 6pt SVG arc at the foot of the tail, which is a quad.
 
-Colours come from the icon this replaces, sampled off it directly: its bubble ran
-`#7BCBFA` at the top through teal to `#0EBC5F`, over a `#00AF57` plate.
+Note that the logo is Google's trademark.
+
+### The earlier design
+
+`render.swift` draws an original mark instead: two speech bubbles with their
+tails on opposite sides, the front one opaque and the back one translucent. Its
+colours came from the icon before it: `#7BCBFA` at the top through teal to
+`#0EBC5F`, over a `#00AF57` plate. Everything below about the grid, the baked
+renderer and the alternatives refers to it.
 
 ## The grid
 

@@ -1,8 +1,8 @@
 {
   "fill" : {
     "linear-gradient" : [
-      "extended-srgb:0.48235,0.79608,0.98039,1.00000",
-      "extended-srgb:0.00000,0.62745,0.30980,1.00000"
+      "extended-srgb:1.00000,0.71373,0.41961,1.00000",
+      "extended-srgb:1.00000,0.55686,0.17255,1.00000"
     ]
   },
   "groups" : [
@@ -37,11 +37,14 @@
     {
       "layers" : [
         {
-          "image-name" : "Back1 2.svg",
+          "blend-mode" : "normal",
+          "glass" : false,
+          "hidden" : false,
+          "image-name" : "Back.svg",
           "name" : "Back",
-          "opacity" : 0.64,
+          "opacity" : 0.55000000000000004,
           "position" : {
-            "scale" : 1.24,
+            "scale" : 1.2427184466019416,
             "translation-in-points" : [
               0,
               0
